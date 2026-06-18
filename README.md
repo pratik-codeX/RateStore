@@ -2,13 +2,6 @@
 
 A premium, full-stack web application designed for users to discover and rate local stores. It features a complete role-based authentication system (Admin, Store Owner, User), dynamic interactive dashboards, robust API validation, and an enterprise-grade React frontend.
 
-## 📸 Screenshots
-
-*(Replace these placeholders with actual screenshots of your application)*
-- `[Screenshot: User Dashboard showing Store Rating interface]`
-- `[Screenshot: Store Owner Analytics Dashboard with Charts]`
-- `[Screenshot: Admin User/Store Management Tables]`
-
 ## 🛠️ Tech Stack
 
 | Component | Technology | Description |
