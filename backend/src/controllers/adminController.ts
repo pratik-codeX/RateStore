@@ -122,7 +122,7 @@ export const getUserById = async (req: Request, res: Response, next: NextFunctio
       WHERE s.owner_id = "User".id
     )`);
 
-    const user = await User.findByPk(req.params.id, {
+    const user = await User.findByPk(req.params.id as string, {
       attributes: {
         include: [[avgRatingLiteral, 'averageStoreRating']]
       }

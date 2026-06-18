@@ -13,7 +13,6 @@ export const validationHandler = (req: Request, res: Response, next: NextFunctio
     
     return res.status(422).json({
       success: false,
-      message: 'Validation failed',
       errors: errorArray.map(err => ({ field: err.path || err.param, message: err.msg }))
     });
   }

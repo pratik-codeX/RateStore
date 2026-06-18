@@ -13,36 +13,36 @@ export class Store extends Model {
     defaultValue: DataType.UUIDV4,
     primaryKey: true,
   })
-  id!: string;
+  declare id: string;
 
   @Column({
     type: DataType.STRING(60),
     allowNull: false,
   })
-  name!: string;
+  declare name: string;
 
   @Column({
     type: DataType.STRING(255),
     allowNull: false,
     unique: true,
   })
-  email!: string;
+  declare email: string;
 
   @Column({
     type: DataType.TEXT,
   })
-  address!: string;
+  declare address: string;
 
   @ForeignKey(() => User)
   @Column({
     type: DataType.UUID,
     allowNull: true,
   })
-  owner_id!: string;
+  declare owner_id: string;
 
   @BelongsTo(() => User, 'owner_id')
-  owner!: User;
+  declare owner: User;
 
   @HasMany(() => Rating)
-  ratings!: Rating[];
+  declare ratings: Rating[];
 }

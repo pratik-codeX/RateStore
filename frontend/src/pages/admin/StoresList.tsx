@@ -1,100 +1,118 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import Navbar from '../../../components/Navbar';
-import SortableHeader from '../../../components/SortableHeader';
-import StarRating from '../../../components/StarRating';
-import api from '../../../services/api';
-import { toast } from 'react-toastify';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Plus, Store as StoreIcon } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Table, type Column } from '../../components/ui/Table';
+import { Button } from '../../components/ui/Button';
+import { SearchInput } from '../../components/ui/SearchInput';
+import { StarRating } from '../../components/ui/StarRating';
+import api from '../../services/api';
 
-const StoresList = () => {
-  const [stores, setStores] = useState<any[]>([]);
-  const [filters, setFilters] = useState({ name: '', email: '', address: '' });
-  const [sort, setSort] = useState({ key: 'name', order: 'asc' });
-  const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0 });
+interface Store {
+  id: string;
+  name: string;
+  email: string;
+  address: string;
+  averageRating: number | null;
+  totalRatings: number;
+}
 
-  const fetchStores = () => {
-    const params = {
-      ...filters,
-      sortBy: sort.key,
-      order: sort.order,
-      page: pagination.page,
-      limit: pagination.limit
-    };
-    api.get('/admin/stores', { params })
-      .then(res => {
-        setStores(res.data.data.stores);
-        setPagination(p => ({ ...p, total: res.data.data.total }));
-      })
-      .catch(() => toast.error('Failed to load stores'));
-  };
+export const StoresList: React.FC = () => {
+  const navigate = useNavigate();
+  const [stores, setStores] = useState<Store[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sortKey = (searchParams.get('sortBy') as Extract<keyof Store, string>) || 'name';
+  const sortOrder = (searchParams.get('order') as 'asc' | 'desc') || 'asc';
 
   useEffect(() => {
+    const fetchStores = async () => {
+      setIsLoading(true);
+      try {
+        const response = await api.get('/admin/stores');
+        setStores(response.data.data.stores || []);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
     fetchStores();
-  }, [filters, sort, pagination.page]);
+  }, []);
 
-  const handleSort = (key: string, order: string) => {
-    setSort({ key, order });
+  const handleSort = (key: Extract<keyof Store, string>) => {
+    let newOrder: 'asc' | 'desc' = 'asc';
+    if (sortKey === key) {
+      newOrder = sortOrder === 'asc' ? 'desc' : 'asc';
+    }
+    setSearchParams({ sortBy: key, order: newOrder });
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <div className="max-w-7xl mx-auto p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold text-gray-800">Manage Stores</h1>
-          <Link to="/admin/stores/add" className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">Add Store</Link>
-        </div>
+  const filteredAndSortedStores = useMemo(() => {
+    let result = stores.filter((s) => 
+      s.name.toLowerCase().includes(search.toLowerCase()) || 
+      s.address.toLowerCase().includes(search.toLowerCase())
+    );
 
-        <div className="bg-white p-4 rounded-lg shadow mb-6 flex space-x-4">
-          <input 
-            type="text" placeholder="Filter by Name" 
-            className="border border-gray-300 rounded px-3 py-2 flex-1 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            value={filters.name} onChange={e => setFilters({...filters, name: e.target.value})}
-          />
-          <input 
-            type="text" placeholder="Filter by Email" 
-            className="border border-gray-300 rounded px-3 py-2 flex-1 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            value={filters.email} onChange={e => setFilters({...filters, email: e.target.value})}
-          />
-        </div>
+    result.sort((a, b) => {
+      const aVal = a[sortKey] || '';
+      const bVal = b[sortKey] || '';
+      if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
+      return 0;
+    });
 
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <SortableHeader label="Store Name" columnKey="name" currentSort={sort.key} currentOrder={sort.order} onSort={handleSort} />
-                  <SortableHeader label="Email" columnKey="email" currentSort={sort.key} currentOrder={sort.order} onSort={handleSort} />
-                  <SortableHeader label="Address" columnKey="address" currentSort={sort.key} currentOrder={sort.order} onSort={handleSort} />
-                  <SortableHeader label="Rating" columnKey="rating" currentSort={sort.key} currentOrder={sort.order} onSort={handleSort} />
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {stores.map(store => (
-                  <tr key={store.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{store.name}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{store.email}</td>
-                    <td className="px-6 py-4 text-sm text-gray-500 truncate max-w-xs" title={store.address}>{store.address || '-'}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      <div className="flex items-center space-x-2">
-                        <StarRating rating={store.averageRating} />
-                        <span className="font-medium text-gray-800">{store.averageRating}</span>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {stores.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="px-6 py-8 text-center text-gray-500">No stores found.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+    return result;
+  }, [stores, search, sortKey, sortOrder]);
+
+  const columns: Column<any>[] = [
+    { key: 'name', label: 'Name', sortable: true },
+    { key: 'email', label: 'Email', sortable: true },
+    { key: 'address', label: 'Address', sortable: true },
+    { key: 'ratingDisplay', label: 'Average Rating', sortable: false },
+    { key: 'totalRatings', label: 'Total Ratings', sortable: true },
+  ];
+
+  const tableData = filteredAndSortedStores.map((s) => ({
+    ...s,
+    ratingDisplay: s.averageRating !== null && s.averageRating !== undefined ? (
+      <div className="flex items-center gap-2">
+        <StarRating value={Math.round(s.averageRating)} size="sm" />
+        <span className="text-sm font-semibold text-gray-700">{Number(s.averageRating).toFixed(1)}</span>
       </div>
-    </div>
+    ) : (
+      <span className="text-gray-400 italic">No ratings</span>
+    ),
+  }));
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Stores</h1>
+          <p className="text-gray-500 mt-1">Manage all registered stores in the system</p>
+        </div>
+        <Button onClick={() => navigate('/admin/add-store')} icon={<Plus className="w-4 h-4" />}>
+          Add Store
+        </Button>
+      </div>
+
+      <div className="flex mb-4">
+        <SearchInput value={search} onChange={setSearch} placeholder="Search stores by name or address..." />
+      </div>
+
+      <Table
+        columns={columns}
+        data={tableData}
+        onSort={handleSort as any}
+        sortKey={sortKey}
+        sortOrder={sortOrder}
+        isLoading={isLoading}
+        emptyIcon={<StoreIcon className="w-12 h-12" />}
+        emptyMessage="No stores yet. Add the first one."
+      />
+    </motion.div>
   );
 };
-
-export default StoresList;

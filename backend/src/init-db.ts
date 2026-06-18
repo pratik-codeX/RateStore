@@ -12,6 +12,13 @@ const initDB = async () => {
     await sequelize.sync({ alter: true });
     console.log('All models were synchronized successfully.');
 
+    try {
+      await sequelize.query('ALTER TABLE ratings ADD CONSTRAINT rating_check CHECK (rating >= 1 AND rating <= 5);');
+      console.log('Added native CHECK constraint to ratings table.');
+    } catch (error: any) {
+      // Ignore if constraint already exists
+    }
+
     // Check if the default admin user exists
     const adminEmail = 'admin@store.com';
     const existingAdmin = await User.findOne({ where: { email: adminEmail } });

@@ -4,7 +4,7 @@ const passwordRegex = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
 
 export const userSchema = z.object({
   name: z.string()
-    .min(20, "Name must be at least 20 characters")
+    .min(2, "Name must be at least 2 characters")
     .max(60, "Name cannot exceed 60 characters"),
   email: z.string().email("Please enter a valid email address"),
   password: z.string()
@@ -29,5 +29,5 @@ export const passwordChangeSchema = z.object({
 });
 
 export const ratingSchema = z.object({
-  rating: z.number({ required_error: "Please select a rating" }).int().min(1, "Rating must be at least 1").max(5, "Rating cannot exceed 5")
+  rating: z.coerce.number({ invalid_type_error: "Please select a rating" }).int().min(1, "Rating must be at least 1").max(5, "Rating cannot exceed 5")
 });

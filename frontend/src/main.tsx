@@ -1,12 +1,21 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
-import { ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { Toaster } from 'react-hot-toast'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <App />
-    <ToastContainer position="top-right" autoClose={3000} />
+    <ErrorBoundary>
+      <App />
+      <Toaster 
+        position="top-right" 
+        toastOptions={{ 
+          duration: 3000, 
+          style: { borderRadius: '12px', fontSize: '14px' } 
+        }} 
+      />
+    </ErrorBoundary>
   </React.StrictMode>,
 )

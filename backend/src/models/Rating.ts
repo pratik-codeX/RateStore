@@ -19,27 +19,27 @@ export class Rating extends Model {
     defaultValue: DataType.UUIDV4,
     primaryKey: true,
   })
-  id!: string;
+  declare id: string;
 
   @ForeignKey(() => Store)
   @Column({
     type: DataType.UUID,
     allowNull: false,
   })
-  store_id!: string;
+  declare store_id: string;
 
   @BelongsTo(() => Store)
-  store!: Store;
+  declare store: Store;
 
   @ForeignKey(() => User)
   @Column({
     type: DataType.UUID,
     allowNull: false,
   })
-  user_id!: string;
+  declare user_id: string;
 
   @BelongsTo(() => User)
-  user!: User;
+  declare user: User;
 
   @Column({
     type: DataType.INTEGER,
@@ -49,5 +49,5 @@ export class Rating extends Model {
       max: 5,
     },
   })
-  rating!: number;
+  declare rating: number;
 }

@@ -32,7 +32,7 @@ const Navbar: React.FC = () => {
             
             {user.role === 'user' && (
               <div className="flex space-x-4">
-                <Link to="/dashboard" className="text-gray-600 hover:text-blue-600 font-medium">Stores</Link>
+                <Link to="/stores" className="text-gray-600 hover:text-blue-600 font-medium">Stores</Link>
               </div>
             )}
             

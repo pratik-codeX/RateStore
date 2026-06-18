@@ -51,7 +51,7 @@ export const loginUser = async (req: Request, res: Response, next: NextFunction)
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
-    const payload = { id: user.id, email: user.email, role: user.role };
+    const payload = { id: user.id, name: user.name, email: user.email, role: user.role };
     const token = jwt.sign(payload, process.env.JWT_SECRET as string, { expiresIn: '24h' });
 
     return res.status(200).json({

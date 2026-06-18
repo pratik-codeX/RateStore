@@ -19,42 +19,42 @@ export class User extends Model {
     defaultValue: DataType.UUIDV4,
     primaryKey: true,
   })
-  id!: string;
+  declare id: string;
 
   @Column({
     type: DataType.STRING(60),
     allowNull: false,
   })
-  name!: string;
+  declare name: string;
 
   @Column({
     type: DataType.STRING(255),
     allowNull: false,
     unique: true,
   })
-  email!: string;
+  declare email: string;
 
   @Column({
     type: DataType.STRING(255),
     allowNull: false,
   })
-  password!: string;
+  declare password: string;
 
   @Column({
     type: DataType.TEXT,
   })
-  address!: string;
+  declare address: string;
 
   @Default(UserRole.USER)
   @Column({
     type: DataType.ENUM(...Object.values(UserRole)),
     allowNull: false,
   })
-  role!: UserRole;
+  declare role: UserRole;
 
   @HasMany(() => Store, 'owner_id')
-  stores!: Store[];
+  declare stores: Store[];
 
   @HasMany(() => Rating)
-  ratings!: Rating[];
+  declare ratings: Rating[];
 }
