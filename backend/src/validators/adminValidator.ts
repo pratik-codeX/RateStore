@@ -13,7 +13,7 @@ export const createStoreValidator = [
   body('name')
     .trim()
     .notEmpty().withMessage('Store name is required')
-    .isLength({ max: 60 }).withMessage('Name must be under 60 characters'),
+    .isLength({ min: 20, max: 60 }).withMessage('Name must be between 20 and 60 characters'),
   body('email')
     .trim()
     .notEmpty().withMessage('Email is required')

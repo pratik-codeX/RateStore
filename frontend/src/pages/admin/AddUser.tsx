@@ -14,7 +14,7 @@ import clsx from 'clsx';
 const adminUserSchema = z.object({
   name: z.string().min(20, 'Name must be at least 20 characters').max(60),
   email: z.string().email('Valid email required'),
-  password: z.string().min(8, 'Min 8 chars').regex(/[A-Z]/, 'Needs uppercase').regex(/[!@#$%^&*]/, 'Needs special char'),
+  password: z.string().min(8, 'Min 8 chars').max(16, 'Max 16 chars').regex(/[A-Z]/, 'Needs uppercase').regex(/[!@#$%^&*]/, 'Needs special char'),
   address: z.string().max(400).optional(),
   role: z.enum(['admin', 'user', 'store_owner']),
 });

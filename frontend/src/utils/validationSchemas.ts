@@ -4,7 +4,7 @@ const passwordRegex = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
 
 export const userSchema = z.object({
   name: z.string()
-    .min(2, "Name must be at least 2 characters")
+    .min(20, "Name must be at least 20 characters")
     .max(60, "Name cannot exceed 60 characters"),
   email: z.string().email("Please enter a valid email address"),
   password: z.string()
